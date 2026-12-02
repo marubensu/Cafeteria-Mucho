@@ -275,6 +275,7 @@
     const tarjeta = { tarjetaNumero: '', tarjetaVencimiento: '', tarjetaCodigo: '' }; // solo en memoria
     const GUARDADOS = ['nombre', 'email', 'telefono', 'negocio', 'direccion', 'cp', 'indicaciones', 'fecha'];
     const tocados = new Set();
+    let conErrores = false; // después de un intento con errores, "Pagar" queda inactivo hasta corregirlos
     if (estado.modo === 'envio' && estado.medioPago === 'efectivo') actualizar({ medioPago: 'tarjeta' });
 
     const isoDesdeHoras = (h) => { const d = new Date(Date.now() + h * 3600 * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -397,6 +398,7 @@
       $boton.classList.toggle('vacio', !iso);
       tocados.add('fecha');
       validarCampo(form, esquema(), 'fecha');
+      actualizarBotonPagar();
     }
 
     form.addEventListener('click', (ev) => {
@@ -506,6 +508,26 @@
         <p class="checkout-panel__nota">${demo ? 'Modo demostración: no se realiza ningún cobro.' : 'Pago seguro. Te mandamos el comprobante por email.'}</p>`;
     }
 
+    // Después de un intento con errores, "Pagar" queda inactivo hasta que todos los campos estén bien
+    function hayErrores() {
+      const e = esquema();
+      return Object.keys(e).some((nombre) => {
+        const input = form.elements[nombre];
+        if (!input) return false;
+        const valor = input.value;
+        if (!String(valor).trim() && !e[nombre].obligatorio) return false;
+        return e[nombre].some((regla) => regla(valor, form));
+      });
+    }
+    function actualizarBotonPagar() {
+      if (conErrores && !hayErrores()) conErrores = false;
+      [document.querySelector('#pago-panel .checkout-cta'), $('#pago-boton-movil')].forEach((b) => {
+        if (!b) return;
+        b.disabled = conErrores;
+        if (conErrores) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      });
+    }
+
     function dibujar() {
       const r = resumen();
       if (r.vacio) { location.replace('carrito.html'); return; }
@@ -520,6 +542,7 @@
       tocados.forEach((n) => { if (form.elements[n]) validarCampo(form, e, n); });
       if (foco && form.elements[foco] && form.elements[foco].type !== 'hidden') form.elements[foco].focus();
       else if (foco === 'pago-fecha-boton') $('#pago-fecha-boton')?.focus();
+      actualizarBotonPagar();
     }
 
     const MASCARA_DE = { tarjetaNumero: mascaras.tarjeta, tarjetaVencimiento: mascaras.vencimiento, tarjetaCodigo: mascaras.codigo, telefono: mascaras.telefono, cp: mascaras.cp };
@@ -542,6 +565,7 @@
       if (name in tarjeta) tarjeta[name] = input.value;
       // Si el campo ya mostró un error, se revalida mientras se corrige
       if (tocados.has(name)) validarCampo(form, esquema(), name);
+      actualizarBotonPagar();
     });
     form.addEventListener('focusout', (ev) => {
       const { name } = ev.target;
@@ -552,6 +576,7 @@
     form.addEventListener('change', (ev) => {
       if (ev.target.name === 'esNegocio') { actualizar({ esNegocio: ev.target.checked }); dibujar(); }
       if (ev.target.name === 'fecha') { tocados.add('fecha'); validarCampo(form, esquema(), 'fecha'); }
+      actualizarBotonPagar();
     });
 
     document.querySelector('main').addEventListener('click', (ev) => {
@@ -572,14 +597,20 @@
     let enviando = false;
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      if (enviando) return; // evita un doble pago si tocan dos veces
+      if (enviando || conErrores) return; // evita un doble pago y un pago con campos en rojo
       const e = esquema();
       let primero = null;
       Object.keys(e).forEach((nombre) => {
         tocados.add(nombre);
         if (validarCampo(form, e, nombre) && !primero) primero = form.elements[nombre];
       });
-      if (primero) { (primero.type === 'hidden' ? $('#pago-fecha-boton') : primero).focus(); aviso('Revisá los campos marcados en rojo.'); return; }
+      if (primero) {
+        // Sin aviso: los campos quedan en rojo y "Pagar" se desactiva hasta que estén corregidos
+        conErrores = true;
+        actualizarBotonPagar();
+        (primero.type === 'hidden' ? $('#pago-fecha-boton') : primero).focus();
+        return;
+      }
 
       const r = resumen();
       const pedido = {

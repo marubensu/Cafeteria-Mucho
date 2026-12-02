@@ -1666,6 +1666,13 @@ html.cargando-pago { overflow: hidden; }
   .hero__bajada { font-size: 18px; margin-top: 20px; }
   .hero__acciones { flex-wrap: wrap; margin-top: 28px; }
   .hero__imagen { height: 380px; }
+  /* En celular los botones van debajo de la foto del café */
+  .hero .hero__grilla { display: flex; flex-direction: column; }
+  .hero .hero__texto { display: contents; }
+  .hero h1 { order: 1; padding: 36px 24px 0; }
+  .hero__bajada { order: 2; padding: 0 24px 28px; }
+  .hero__imagen { order: 3; }
+  .hero__acciones { order: 4; margin-top: 0; padding: 24px 24px 32px; }
   .momentos li { flex-basis: 76%; }
   .grilla-destacados { grid-template-columns: 1fr; gap: 14px; }
   .franja-dietas { padding: 32px 24px; }
@@ -1979,3 +1986,6 @@ html.cargando-pago { overflow: hidden; }
   .impreso__nota { font-family: var(--fuente-titulos); font-size: 8.5pt; margin-bottom: 2mm; }
   .impreso__pie { margin-top: 6mm; padding-top: 3mm; border-top: 0.5pt solid var(--cafe); font-size: 8pt; color: #555; }
 }
+
+/* Botón de pagar inactivo mientras haya campos en rojo */
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
