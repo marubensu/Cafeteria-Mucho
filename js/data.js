@@ -187,7 +187,7 @@ const MUCHO = {
       { id: 'budin-carrot', seccion: 'proveeduria', nombre: 'Budín carrot cake', descripcion: 'Zanahoria, especias y nueces, con frosting de queso crema, ralladura de naranja y pétalos.', contenido: 'Entero', venta: 'unidad', precio: 28000, foto: 'assets/img/tienda/budin-carrot-cake.jpg' },
       { id: 'budin-banana-choco', seccion: 'proveeduria', nombre: 'Budín de banana', descripcion: 'Con cobertura de ganache de chocolate, coco en láminas y pétalos.', contenido: 'Entero', venta: 'unidad', precio: 26000, foto: 'assets/img/tienda/budin-banana-chocolate-coco.jpg', fotoPosicion: 'center 60%' },
       { id: 'chipa', seccion: 'proveeduria', nombre: 'Chipá', descripcion: 'Con queso. Ideal para tener en el freezer y hornear cuando lo necesites.', contenido: 'Por unidad', venta: 'unidad', precio: 450, opciones: { nombre: 'Presentación', valores: ['Congelado', 'Para hornear'] }, foto: 'assets/img/tienda/chipa.jpg' },
-      { id: 'scones', seccion: 'proveeduria', nombre: 'Scones', descripcion: 'Para servir tibios o rellenar a gusto.', contenido: 'Por unidad', venta: 'unidad', precio: 900, opciones: { nombre: 'Presentación', valores: ['Congelado', 'Para hornear'] }, foto: 'assets/img/carta/scon-trucha.jpg', fotoProvisoria: true }
+      { id: 'scones', seccion: 'proveeduria', nombre: 'Scones', descripcion: 'Para servir tibios o rellenar a gusto.', contenido: 'Por unidad', venta: 'unidad', precio: 900, opciones: { nombre: 'Presentación', valores: ['Congelado', 'Para hornear'] }, foto: 'assets/img/tienda/scones.jpg', fotoPosicion: 'center 70%' }
     ]
   }
 };
@@ -225,7 +225,7 @@ function etiquetasDieta(dietas) {
 
 // Foto del ítem o, si todavía no hay, un espacio reservado con su nombre
 // Subí este número cada vez que se reemplace o edite una foto, para que el navegador no muestre la vieja
-const VERSION_FOTOS = 12;
+const VERSION_FOTOS = 13;
 
 function fotoHTML(foto, alt, clase = '', posicion = '', zoom = 1) {
   const reglas = [];
