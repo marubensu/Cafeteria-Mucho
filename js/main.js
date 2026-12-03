@@ -150,7 +150,9 @@
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
-    svg.innerHTML = FORMAS[svg.dataset.forma](color, hueco);
+    const dibujo = FORMAS[svg.dataset.forma](color, hueco);
+    // data-espejo: la figura se da vuelta de izquierda a derecha (para usarla del otro costado)
+    svg.innerHTML = svg.hasAttribute('data-espejo') ? `<g transform="translate(100 0) scale(-1 1)">${dibujo}</g>` : dibujo;
   });
 
   // Figuras con data-completa: en vez de quedar recortadas por el borde de la pantalla,
